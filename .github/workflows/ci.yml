@@ -24,6 +24,7 @@ jobs:
           - ubuntu-latest
           - ubuntu-24.04-arm
           - windows-latest
+          - windows-11-arm
         exclude:
           - arch: arm64
             os: macos-15-intel
@@ -35,6 +36,8 @@ jobs:
             os: macos-latest
           - arch: x64
             os: ubuntu-24.04-arm
+          - arch: x64
+            os: windows-11-arm
         include:
           - arch: x86
             node: 22
@@ -66,6 +69,8 @@ jobs:
             os: macos-latest
           - arch: arm64
             os: ubuntu-24.04-arm
+          - arch: arm64
+            os: windows-11-arm
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -74,6 +79,10 @@ jobs:
           architecture: ${{ matrix.arch }}
       - run: npm install
       - run: npm run prebuild
+        if: matrix.os != 'windows-11-arm'
+      # Node.js 19.9.0 is the first version to include the win-arm64 node.lib.
+      - run: npx prebuildify --napi --strip --target=19.9.0
+        if: matrix.os == 'windows-11-arm'
       - run: npm run prebuild-linux-musl-x64
         if: matrix.os == 'ubuntu-22.04'
       - uses: actions/upload-artifact@v7
@@ -103,14 +112,17 @@ jobs:
           tar -cvf "${{ steps.get_version.outputs.version }}-linux-x64.tar" -C
           "prebuilds/ubuntu-22.04-x64" linux-x64
       - run:
-          tar -cvf "${{ steps.get_version.outputs.version }}-linux-arm64.tar"
-          -C "prebuilds/ubuntu-24.04-arm-arm64" linux-arm64
+          tar -cvf "${{ steps.get_version.outputs.version }}-linux-arm64.tar" -C
+          "prebuilds/ubuntu-24.04-arm-arm64" linux-arm64
       - run:
           tar -cvf "${{ steps.get_version.outputs.version }}-win32-ia32.tar" -C
           "prebuilds/windows-latest-x86" win32-ia32
       - run:
           tar -cvf "${{ steps.get_version.outputs.version }}-win32-x64.tar" -C
           "prebuilds/windows-latest-x64" win32-x64
+      - run:
+          tar -cvf "${{ steps.get_version.outputs.version }}-win32-arm64.tar" -C
+          "prebuilds/windows-11-arm-arm64" win32-arm64
       - uses: softprops/action-gh-release@v3
         with:
           files: ${{ steps.get_version.outputs.version }}-*.tar
