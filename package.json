@@ -8,7 +8,7 @@
   },
   "scripts": {
     "install": "node-gyp-build",
-    "prebuild": "prebuildify --napi --strip --target=8.11.2",
+    "prebuild": "prebuildify --napi --strip",
     "prebuild-linux-musl-x64": "prebuildify-cross --image alpine --napi --strip --target=8.11.2",
     "test": "mocha"
   },
