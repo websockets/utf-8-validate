@@ -83,7 +83,7 @@ jobs:
       # Node.js 19.9.0 is the first version to include the win-arm64 node.lib.
       - run: npm run prebuild -- --target=19.9.0
         if: matrix.os == 'windows-11-arm'
-      - run: npm run prebuild-linux-musl-x64
+      - run: npm run prebuild-cross -- --image alpine --target=8.11.2
         if: matrix.os == 'ubuntu-22.04'
       - uses: actions/upload-artifact@v7
         with:
